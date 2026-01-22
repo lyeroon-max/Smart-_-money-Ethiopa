@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartMoney Ethiopia</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { margin: 5px; padding: 5px; }
+    table { border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+    th { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+
+<h2>Macroeconomic Settings</h2>
+<input id="inflation" type="number" placeholder="Inflation %">
+<input id="interest" type="number" placeholder="Interest %">
+<input id="tax" type="number" placeholder="Tax %">
+
+<h2>Add Purchase</h2>
+<input id="item" placeholder="Item name (e.g. Car)">
+<input id="price" type="number" placeholder="Price (birr)">
+<button onclick="addPurchase()">Save Purchase</button>
+
+<h2>Analysis Table</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Base Price</th>
+      <th>Price + Tax</th>
+      <th>Inflation Adjusted (1 yr)</th>
+      <th>Loan Cost (1 yr)</th>
+    </tr>
+  </thead>
+  <tbody id="table"></tbody>
+</table>
+
+<script>
+let purchases = [];
+
+function addPurchase() {
+  const item = document.getElementById("item").value;
+  const price = Number(document.getElementById("price").value);
+  const inflation = Number(document.getElementById("inflation").value) / 100;
+  const interest = Number(document.getElementById("interest").value) / 100;
+  const tax = Number(document.getElementById("tax").value) / 100;
+
+  if (!item || price <= 0) return;
+
+  const priceWithTax = price * (1 + tax);
+  const inflationAdjusted = priceWithTax * (1 + inflation);
+  const loanCost = priceWithTax * (1 + interest);
+
+  purchases.push({
+    item,
+    price,
+    priceWithTax,
+    inflationAdjusted,
+    loanCost
+  });
+
+  renderTable();
+}
+
+function renderTable() {
+  const table = document.getElementById("table");
+  table.innerHTML = "";
+
+  purchases.forEach(p => {
+    table.innerHTML += `
+      <tr>
+        <td>${p.item}</td>
+        <td>${p.price.toLocaleString()}</td>
+        <td>${p.priceWithTax.toFixed(0)}</td>
+        <td>${p.inflationAdjusted.toFixed(0)}</td>
+        <td>${p.loanCost.toFixed(0)}</td>
+      </tr>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
